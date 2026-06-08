@@ -11,7 +11,7 @@ public class ChatServer {
     public static void main(String[] args) throws Exception {
 
         ServerSocket server = new ServerSocket(PORT);
-        System.out.println("Server Started on PORT" + PORT);
+        System.out.println("Server Started on PORT " + PORT);
 
         while(true) {
             Socket socket = server.accept();

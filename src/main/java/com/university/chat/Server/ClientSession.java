@@ -85,6 +85,7 @@ public class ClientSession  implements Runnable{
             case PUBLIC_MESSAGE -> {
                 for (ClientSession session : userManager.getAllSessions()) {
                     session.out.writeObject(msg);
+                    session.out.flush();
                 }
             }
 
@@ -92,6 +93,7 @@ public class ClientSession  implements Runnable{
                 ClientSession receiver = userManager.getUser(msg.getReceiver());
                 if (receiver != null) {
                     receiver.out.writeObject(msg);
+                    receiver.out.flush();
                 }
             }
 
@@ -102,6 +104,7 @@ public class ClientSession  implements Runnable{
                         username,
                         userManager.listUsers()
                 ));
+                out.flush();
             }
         }
     }
