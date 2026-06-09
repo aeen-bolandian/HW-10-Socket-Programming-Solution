@@ -33,48 +33,49 @@ public class chatClient {
 
         while(true) {
 
-            String input = scanner.nextLine();
+            try {
+                String input = scanner.nextLine();
 
-            if (input.startsWith("/msg")) {
-                String[] parts = input.split(" ", 3);
-                out.writeObject(new ChatMessage(
-                        MessageType.PRIVATE_MESSAGE,
-                        username,
-                        parts[1],
-                        parts[2]
-                ));
-            }
-            else if (input.equals("/users")) {
+                if (input.startsWith("/msg")) {
+                    String[] parts = input.split(" ", 3);
+                    out.writeObject(new ChatMessage(
+                            MessageType.PRIVATE_MESSAGE,
+                            username,
+                            parts[1],
+                            parts[2]
+                    ));
+                } else if (input.equals("/users")) {
 
-                out.writeObject(new ChatMessage(
-                        MessageType.USER_LIST,
-                        username,
-                        null,
-                        null
-                ));
-            }
-            else if (input.startsWith("/sendfile")) {
+                    out.writeObject(new ChatMessage(
+                            MessageType.USER_LIST,
+                            username,
+                            null,
+                            null
+                    ));
+                } else if (input.startsWith("/sendfile")) {
 
-                String[] parts = input.split(" ");
-                String receiver = parts[1];
-                File file = new File(parts[2]);
+                    String[] parts = input.split(" ");
+                    String receiver = parts[1];
+                    File file = new File(parts[2]);
 
-                byte[] data = Files.readAllBytes(file.toPath());
+                    byte[] data = Files.readAllBytes(file.toPath());
 
-                out.writeObject(new FileMessage(
-                        username,
-                        receiver,
-                        file.getName(),
-                        data
-                ));
-            }
-            else {
-                out.writeObject(new ChatMessage(
-                        MessageType.PUBLIC_MESSAGE,
-                        username,
-                        null,
-                        input
-                ));
+                    out.writeObject(new FileMessage(
+                            username,
+                            receiver,
+                            file.getName(),
+                            data
+                    ));
+                } else {
+                    out.writeObject(new ChatMessage(
+                            MessageType.PUBLIC_MESSAGE,
+                            username,
+                            null,
+                            input
+                    ));
+                }
+            } catch (Exception e) {
+                System.out.println("command failed: " + e.getMessage());
             }
         }
     }
