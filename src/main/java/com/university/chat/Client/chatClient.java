@@ -4,9 +4,7 @@ import com.university.chat.common.ChatMessage;
 import com.university.chat.common.FileMessage;
 import com.university.chat.common.MessageType;
 
-import java.io.File;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.util.Scanner;
@@ -44,6 +42,7 @@ public class chatClient {
                             parts[1],
                             parts[2]
                     ));
+                    out.flush();
                 } else if (input.equals("/users")) {
 
                     out.writeObject(new ChatMessage(
@@ -52,13 +51,39 @@ public class chatClient {
                             null,
                             null
                     ));
+                    out.flush();
                 } else if (input.startsWith("/sendfile")) {
 
-                    String[] parts = input.split(" ");
+                    String[] parts = input.split(" ", 3);
                     String receiver = parts[1];
                     File file = new File(parts[2]);
 
-                    byte[] data = Files.readAllBytes(file.toPath());
+                    if (!file.exists()) {
+                        System.out.println("File not found.");
+                        continue;
+                    }
+
+                    long total = file.length();
+
+                    TransferProgress progress = new TransferProgress(total);
+
+                    ByteArrayOutputStream buffer = new ByteArrayOutputStream((int) total);
+
+                    try(InputStream inputStream = new FileInputStream(file)) {
+
+                        byte[] chunk = new byte[4096];
+                        int read;
+                        long sent = 0;
+
+                        while ((read = inputStream.read(chunk)) != -1) {
+                            buffer.write(chunk, 0, read);
+                            sent += read;
+
+                            progress.update(sent);
+                        }
+                    }
+
+                    byte[] data = buffer.toByteArray();
 
                     out.writeObject(new FileMessage(
                             username,
@@ -66,6 +91,8 @@ public class chatClient {
                             file.getName(),
                             data
                     ));
+
+                    out.flush();
                 } else {
                     out.writeObject(new ChatMessage(
                             MessageType.PUBLIC_MESSAGE,
